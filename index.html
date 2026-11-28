@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <title>TuneAtlas — A Listening Map of East Asian Pop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" data-page-link="home" aria-label="TuneAtlas home"><span class="brand-mark">T</span><span>TUNEATLAS <small>FIELD NOTES / EAST ASIAN POP</small></span></a>
+    <nav aria-label="Main pages">
+      <button class="nav-link active" data-page-link="home">Overview</button>
+      <button class="nav-link" data-page-link="studio">Motif & map</button>
+      <button class="nav-link" data-page-link="reflection">Critical notes</button>
+      <button class="nav-link" data-page-link="credits">Sources</button>
+    </nav>
+    <span class="status"><i></i> LOCAL AI SOUND LAB</span>
+  </header>
+
+  <main>
+    <section class="page-view active" id="page-home" data-page="home">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">AN INTERACTIVE LISTENING ATLAS</p>
+          <h1>TuneAtlas<br><em>曲调地图册</em></h1>
+          <p class="hero-lede">What happens when a tune travels across East Asia? Listen to one small motif through different musical references, and notice how sound, history, and our own expectations shape the places we hear.</p>
+          <button class="button button-light" data-page-link="studio">Enter the listening room <span>↗</span></button>
+          <p class="hero-note">A student project prototype · UCUG 2603 East Asian Popular Music</p>
+        </div>
+        <div class="hero-art" aria-label="An animated score motif and connected listening points">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="hero-note-card"><span>ONE MOTIF</span><div class="mini-staff">♪　♩　♪　♬　♩　♪</div><span class="card-rule"></span><span>MANY MUSICAL ROUTES</span></div>
+          <span class="place-tag tag-hk">HONG KONG · 1979</span><span class="place-tag tag-tw">JAPAN · 1961</span>
+          <span class="map-dot dot-a"></span><span class="map-dot dot-b"></span><span class="hero-route"></span>
+        </div>
+      </section>
+      <div class="intro-strip"><span class="section-index">THE QUESTION</span><p>Can we hear “place” in a melody—or do we hear it through language, arrangement, circulation, and the labels we bring with us?</p><span class="intro-coordinate">FIVE SONGS · FIVE CASES</span></div>
+      <section class="home-feature">
+        <div class="home-feature-copy"><p class="eyebrow">FIVE COURSE-INSPIRED LISTENING CASES</p><h2>One motif, five references<br><em>Five distinct musical scenes</em></h2><p>Explore the five tracks in the supplied song guide. Each card is a specific historical example, not a complete sound for an entire region.</p><button class="text-button" data-page-link="studio">Open the case map <span>→</span></button></div>
+        <div class="home-art-card"><span class="vinyl-disc"><i></i></span><span class="home-caption">FIVE REGIONAL CASES<br>FIVE MUSICAL REFERENCES<br><small>ONE TRACK, NOT A WHOLE REGION</small></span></div>
+      </section>
+      <div class="page-bottom-note"><span>Designed as a listening experiment</span><span>Use the top index to move between pages</span></div>
+    </section>
+
+    <section class="page-view" id="page-studio" data-page="studio">
+      <div id="studio-main" class="subpage active">
+        <div class="page-heading"><div><p class="eyebrow">LISTENING ROOM</p><h1>One motif.<br><em>Several frames.</em></h1></div><p>Change the notes, then explore the course’s musical routes on the map. The sound is browser-synthesized for this prototype; it is not a reconstruction of any cited track.</p></div>
+        <div class="studio-grid">
+          <section class="melody-panel panel">
+            <div class="panel-top"><div><span class="micro-label">EDIT THE DEMO MOTIF</span><h2>Your eight-note phrase</h2></div><span class="pill">ORIGINAL PLACEHOLDER</span></div>
+            <div class="score-wrap"><div id="scoreStaff" class="score-staff" aria-label="Five-line staff showing the editable eight-note melody"></div></div>
+            <div class="beat-numbers" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+            <div class="note-grid" id="noteGrid" aria-label="Edit the demo melody"></div>
+            <div class="editor-tools"><button class="button button-dark" id="playMelody">▶ Play motif</button><button class="button button-outline" id="resetMelody">Reset</button><label class="tempo-control">Tempo <input id="tempo" type="range" min="65" max="135" value="92"><output id="tempoValue">92 BPM</output></label></div>
+            <p class="helper-copy">Choose a pitch and duration beneath each note. The staff updates as you edit; notes remain in this browser.</p>
+          </section>
+
+          <section class="case-panel panel" id="cases">
+            <div class="panel-top"><div><span class="micro-label">COURSE CASE INDEX</span><h2>Explore a musical route</h2></div><span class="case-number">E. ASIA</span></div>
+            <p class="map-caption">Hover or focus a region to preview its track and suggested backing layer. Select a region to open its case and request an accompaniment layer from the local ACE-Step API.</p>
+            <div class="map-layout">
+              <div class="map-wrap" id="mapWrap">
+                <svg class="east-asia-map" viewBox="0 0 760 490" role="group" aria-label="Interactive map of East Asia based on Natural Earth country outlines">
+                  <defs><pattern id="seaGrid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#d8d5cd" stroke-width=".55" opacity=".6"/></pattern></defs>
+                  <rect x="0" y="0" width="760" height="490" fill="url(#seaGrid)" opacity=".65"/>
+                  <g class="map-land">
+                    <path class="region-shape region-mainland" data-region="mainland" data-points="80.26,42.35 80.18,42.92 80.86,43.18 79.96,44.92 81.95,45.32 83.18,47.33 85.16,47 86.59,48.55 88.85,48.07 90.97,46.89 92.13,45.11 94.68,44.35 95.76,43.32 97.45,42.75 99.51,42.52 101.83,42.51 103.31,41.91 104.96,41.59 107.74,42.48 109.24,42.52 111.83,43.74 114.46,45.34 116.71,46.38 118.87,47.74 117.29,47.7 116.19,49.13 117.88,49.51 119.28,50.14 120.73,51.96 120.18,52.75 123.57,53.45 125.95,52.79 126.94,51.35 127.65,49.76 129.4,49.44 130.58,48.73 130.98,47.79 133.37,48.18 135.03,48.48 133.77,46.12 131.88,45.32 131.14,42.93 130.64,42.4 129.99,42.99 129.6,42.42 128.05,41.99 127.34,41.5 126.87,41.82 126.18,41.11 125.08,40.57 124.27,39.93 122.87,39.64 122.13,39.17 121.05,38.9 121.58,39.36 121.37,39.75 122.17,40.42 121.64,40.95 120.77,40.59 119.64,39.9 119.02,39.25 118.04,39.2 117.53,38.74 118.06,38.06 118.88,37.9 118.91,37.45 119.7,37.16 120.82,37.87 121.71,37.48 122.52,36.93 121.1,36.65 120.64,36.11 119.66,35.61 119.15,34.91 120.23,34.36 120.62,33.38 121.23,32.46 121.91,31.69 121.26,30.68 122.09,29.83 121.68,28.23 121.13,28.14 120.4,27.05 119.59,25.74 118.66,24.55 117.28,23.62 115.89,22.78 114.76,22.67 114.15,22.22 113.81,22.55 113.24,22.05 111.84,21.55 110.79,21.4 110.44,20.34 109.89,20.28 109.63,21.01 109.86,21.4 108.52,21.72 107.04,21.81 106.57,22.22 106.73,22.79 105.81,22.98 105.33,23.35 104.48,22.82 103.5,22.7 102.17,22.46 101.65,22.32 101.8,21.17 101.27,21.2 101.15,21.85 100.42,21.56 99.24,22.12 98.9,23.14 98.66,24.06 97.6,23.9 97.72,25.08 98.67,25.92 98.71,26.74 98.25,27.75 97.91,28.34 96.25,28.41 96.59,28.83 96.12,29.45 94.57,29.28 93.41,28.64 92.5,27.9 91.7,27.77 90.02,28.3 88.81,27.3 88.12,27.88 86.95,27.97 85.01,28.64 83.9,29.32 82.33,30.12 81.53,30.42 79.72,30.88 78.74,31.52 78.46,32.62 79.18,32.48 78.81,33.51 78.91,34.32 77.84,35.49 76.19,35.9 75.9,36.67 75.16,37.13 74.98,37.42 74.83,37.99 74.86,38.38 74.26,38.61 73.68,39.43 73.96,39.66 74.78,40.37 75.47,40.56 76.53,40.43 76.9,41.07 78.19,41.19 80.12,42.12 Z" tabindex="0" aria-label="Mainland China: Shanghai popular music and dakou rock course cases"/>
+                    <path class="map-country map-north-korea" data-points="130.64,42.4 129.97,41.94 129.67,41.6 129.71,40.88 129.19,40.66 128.63,40.19 127.97,40.03 127.53,39.76 127.5,39.32 127.39,39.21 127.78,39.05 128.35,38.61 128.21,38.37 127.78,38.3 127.07,38.26 126.68,37.8 126.24,37.84 126.17,37.75 125.69,37.94 125.57,37.75 125.28,37.67 125.24,37.86 124.98,37.95 124.71,38.11 124.99,38.55 125.22,38.67 125.13,38.85 125.39,39.39 125.32,39.55 124.74,39.66 124.27,39.93 125.08,40.57 126.18,41.11 126.87,41.82 127.34,41.5 128.21,41.47 128.05,41.99 129.6,42.42 129.97,42.98 130.64,42.4 Z" aria-label="North Korea"/>
+                    <path class="region-shape region-korea" data-region="korea" data-points="126.17,37.75 126.24,37.84 126.68,37.8 127.07,38.26 127.78,38.3 128.21,38.37 128.35,38.61 129.21,37.43 129.46,36.78 129.47,35.63 129.09,35.08 128.19,34.89 127.39,34.48 126.49,34.39 126.37,34.93 126.56,35.68 126.12,36.73 126.86,36.89 126.17,37.75 Z" tabindex="0" aria-label="South Korea: postwar pop circulation and restrictions on Japanese pop"/>
+                    <path class="region-shape region-japan" data-region="japan" data-points="141.88,39.18 140.96,38.17 140.98,37.14 140.6,36.34 140.77,35.84 140.25,35.14 138.98,34.67 137.22,34.61 135.79,33.46 135.12,33.85 135.08,34.6 133.34,34.38 132.16,33.9 130.99,33.89 132,33.15 131.33,31.45 130.69,31.03 130.2,31.42 130.45,32.32 129.81,32.61 129.41,33.3 130.35,33.6 130.88,34.23 131.88,34.75 132.62,35.43 134.61,35.73 135.68,35.53 136.72,37.3 137.39,36.83 138.86,37.83 139.43,38.22 140.05,39.44 139.88,40.56 140.31,41.2 141.37,41.38 141.91,39.99 Z" tabindex="0" aria-label="Japan: postwar kayōkyoku, enka, and YMO electronic pop"/>
+                    <path class="region-shape region-japan" data-region="japan" data-points="144.61,43.96 145.32,44.38 145.54,43.26 144.06,42.99 143.18,42 141.61,42.68 141.07,41.58 139.96,41.57 139.82,42.56 140.31,43.33 141.38,43.39 141.67,44.77 141.97,45.55 143.14,44.51 143.91,44.17 Z" tabindex="0" aria-label="Japan: Hokkaido"/>
+                    <path class="region-shape region-taiwan" data-region="taiwan" data-points="121.78,24.39 121.18,22.79 120.75,21.97 120.22,22.81 120.11,23.56 120.69,24.54 121.5,25.3 121.95,25 121.78,24.39 Z" tabindex="0" aria-label="Taiwan: Mandarin pop and campus folk contexts"/>
+                  </g>
+                  <path class="map-route" d="M421 346 C444 370 462 357 477 332"/>
+                  <circle class="map-city-dot" cx="421" cy="346" r="5" tabindex="0" data-region="hongkong" aria-label="Hong Kong: select the 1979 song case"/>
+                  <text class="map-label" data-label-region="mainland" x="315" y="228">CHINA</text><text class="map-label small" data-label-region="korea" x="496" y="192">SOUTH KOREA</text><text class="map-label small" data-label-region="japan" x="625" y="190">JAPAN</text><text class="map-label small" data-label-region="taiwan" x="469" y="328">TAIWAN</text><text class="map-label tiny" data-label-region="hongkong" x="372" y="367">HONG KONG</text>
+                  <text class="map-sea-label" x="474" y="426">EAST CHINA SEA</text>
+                </svg>
+                <div class="map-tooltip" id="mapTooltip" role="status" aria-live="polite"><span class="tooltip-region" id="tooltipRegion">Hong Kong</span><span class="tooltip-style" id="tooltipStyle">1980s–1990s · Cantopop / cover circulation</span><span class="tooltip-copy" id="tooltipCopy">Course weeks 1 and 7: a Japanese melody is re-recorded across Cantonese and Mandarin markets.</span><span class="tooltip-hint">Select the marker to open the listening case →</span></div>
+                <div class="map-attribution">Country outlines: Natural Earth, public-domain data · simplified for display</div>
+              </div>
+              <aside class="map-legend"><span class="micro-label">SONG CASES · FROM YOUR PDF</span><button class="region-list-item active" data-region="hongkong"><b>Hong Kong</b><span>1979 · 《狮子山下》 · Cantopop ballad</span></button><button class="region-list-item" data-region="taiwan"><b>Taiwan</b><span>1990 · 《向前走》 · electronic rock</span></button><button class="region-list-item" data-region="mainland"><b>Mainland China</b><span>1986 · 《一无所有》 · Chinese rock</span></button><button class="region-list-item" data-region="japan"><b>Japan</b><span>1961 · 《上を向いて歩こう》 · kayōkyoku</span></button><button class="region-list-item" data-region="korea"><b>South Korea</b><span>1992 · 《난 알아요》 · New Jack Swing</span></button><p class="map-caution">Each song is one example; the prompt borrows musical features, not a whole region’s identity.</p></aside>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div id="case-view" class="subpage case-view" aria-live="polite">
+        <button class="back-button" id="backToMap">← Back to the map</button>
+        <div class="case-hero"><div><p class="eyebrow" id="caseEyebrow">HONG KONG · CANTOPOP · 1979</p><h1 id="caseTitle">《狮子山下》<br><em>罗文 · Roman Tam</em></h1><p class="case-deck" id="caseDeck">A listening case about a specific Cantopop ballad and how arrangement can frame collective feeling.</p></div><div class="case-record-art"><span id="caseArtLabel">HONG KONG<br>CANTOPOP</span><i></i></div></div>
+        <div class="case-detail-grid">
+          <article class="case-fact"><span>WORK / ARTIST</span><p id="caseWork">罗文 (Roman Tam), 《狮子山下》 (1979), 3:43.</p></article>
+          <article class="case-fact"><span>PLACE / CONTEXT</span><p id="caseRoute">Hong Kong Cantopop ballad; the attached song guide frames the song around collective feeling and Hong Kong identity.</p></article>
+          <article class="case-fact"><span>REFERENCE MOMENT</span><p id="caseTime">Full track 3:43. Add the exact recording edition and chosen excerpt timestamps.</p></article>
+          <article class="case-fact"><span>LISTEN FOR</span><p id="caseListen">A lyrical melody, steady four-beat pulse, gradual string/backing-vocal build, and the interaction between vocal delivery and accompaniment.</p></article>
+        </div>
+        <div class="case-audio-panel"><div><span class="micro-label">GENERATE A BACKING LAYER</span><h2>Hear the same motif in context</h2><p id="casePrompt">Click Generate to ask ACE-Step for a keyboard layer using the motif as audio context. The generated instrument stem is played alongside the editable browser motif; this is an experiment, not an authentic regional preset.</p><small class="case-demo-note">The simple browser preview is a generic fallback, not a regional-style arrangement.</small></div><div class="generation-actions"><button class="button button-outline" id="playArrangement">▶ Simple browser demo</button><button class="button button-coral" id="generateAce">✦ Generate with ACE-Step</button></div></div>
+        <div class="generation-status" id="generationStatus" role="status" aria-live="polite">ACE-Step status: not connected. Start the ACE-Step API and the TuneAtlas local server to generate.</div>
+        <div class="generation-actions generation-setup"><button class="button button-outline" id="loadAceModel" hidden>Load ACE-Step Base model</button></div>
+        <audio id="generatedAudio" controls hidden></audio>
+        <div class="borrow-box"><strong>Reference features used for this prompt</strong><p id="borrowText">The prompt is informed by a close-listening checklist for this song; it does not ask the model to copy the recording.</p></div>
+        <div class="route-note"><span class="micro-label">HOW TO READ THIS CASE</span><p>The song, year and style label identify one listening example. Confirm the recording edition and timestamps you use; the AI-generated layer is a new comparison, not a reconstruction or a sound that defines the region.</p><button class="text-button" data-page-link="credits">View source leads <span>→</span></button></div>
+      </div>
+    </section>
+
+    <section class="page-view" id="page-reflection" data-page="reflection">
+      <div class="page-heading"><div><p class="eyebrow">CRITICAL NOTES</p><h1>Place is heard.<br><em>And constructed.</em></h1></div><p>The project uses a map to make movement visible. These notes keep the map from pretending that borders, genres, or listening habits are simple.</p></div>
+      <div class="reflection-grid">
+        <article class="reflection-card"><span class="reflection-no">01 / SCALE</span><h2>One song cannot stand for a region</h2><p>Each map point uses one track to open a specific historical and musical question. None of the five can define all the music of that place or one stable regional sound.</p></article>
+        <article class="reflection-card"><span class="reflection-no">02 / MOVEMENT</span><h2>A cover is a method, not a copy</h2><p>Weeks 1 and 7 use cover versions to ask who owns a melody and how a song changes across language markets. A repeated tune can move while lyrics, performance, credits, and meaning change.</p></article>
+        <article class="reflection-card"><span class="reflection-no">03 / TECHNOLOGY</span><h2>Media shape what can travel</h2><p>Weeks 2, 3, and 6 connect popular music to recording industries, migration, tapes, discs, and informal circulation. A map of places alone misses the media and labor that make a route possible.</p></article>
+        <article class="reflection-card"><span class="reflection-no">04 / LABELS</span><h2>Genres are useful, partial tools</h2><p>“Cantopop,” “campus folk,” and “electronic pop” help us compare selected cases. Each label groups different histories and should lead us to ask what a recording actually sounds like.</p></article>
+      </div>
+      <div class="course-timeline"><span class="micro-label">COURSE MATERIAL AS A TIMELINE, NOT A GENRE TAXONOMY</span><div class="timeline-row"><span>1920s–40s</span><b>Shanghai recording & urban popular music</b><small>Week 2 · industry, port city, recording</small></div><div class="timeline-row"><span>1945–80s</span><b>Postwar Japanese pop → kayōkyoku → YMO</b><small>Weeks 9–10 · industry, absorption, machines, Orientalism</small></div><div class="timeline-row"><span>1949–70s</span><b>Hong Kong / Taiwan industry shifts and Mandarin pop</b><small>Week 3 · migration, martial law, film and record circuits</small></div><div class="timeline-row"><span>1970s–80s</span><b>Taiwan campus folk</b><small>Week 5 · local songwriting and political context</small></div><div class="timeline-row"><span>1980s–90s</span><b>Cross-market cover versions and Cantopop</b><small>Weeks 1 & 7 · shared melodies, different lyrics and authorship</small></div><div class="timeline-row"><span>1990s onward</span><b>Mainland dakou and rock circulation</b><small>Week 6 · cut media, youth culture, changing markets</small></div></div>
+      <div class="course-link"><span class="micro-label">OUR CLAIM</span><p>Regional identity is not simply contained in a melody. It emerges through particular arrangements, languages, recording and circulation systems, and the listening frames we use. The map is a comparison tool—and one of the frames we need to question.</p></div>
+    </section>
+
+    <section class="page-view" id="page-credits" data-page="credits">
+      <div class="page-heading"><div><p class="eyebrow">SOURCES & CREDITS</p><h1>Trace the<br><em>musical route.</em></h1></div><p>Keep the exact recording, moment, and source together. Replace each team note with information verified against the version used in your presentation.</p></div>
+      <div class="source-list">
+        <article class="source-row"><span class="source-type">SONG GUIDE</span><div><h2>“东亚地区代表性流行歌曲”</h2><p>User-provided two-page song guide: representative tracks, years, styles, and listening notes for the five map cases. Verify track credits and listening observations against the exact recordings before presentation.</p></div></article>
+        <article class="source-row"><span class="source-type">MAP DATA</span><div><h2>Natural Earth — Admin 0 country outlines</h2><p>Public-domain geographic data; outlines simplified for this small East Asia map. The map is for locating selected course cases, not to assert political or cultural boundaries.</p><a href="https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_admin_0_countries.geojson" target="_blank" rel="noreferrer">Open map data source ↗</a></div></article>
+        <article class="source-row"><span class="source-type">COURSE MATERIAL</span><div><h2>UCUG 2603 lecture connections</h2><p>Weeks 1–3, 5–7, and 9–10 inform the selected cases and framing. Add the formal citation style and page/slide references required by the course.</p><p class="source-course-list">W1 / W7 covers · W2 Shanghai · W3 Hong Kong & Taiwan · W5 campus folk · W6 dakou · W9–10 Japan & YMO</p></div></article>
+        <article class="source-row"><span class="source-type">AI MODEL</span><div><h2>ACE-Step 1.5 local API</h2><p>The website sends an original rendered motif as audio context and requests one instrument layer using the selected prompt. It does not upload or reproduce the cited commercial recordings. Generation requires the ACE-Step API and Base model to be running locally; document model use under the course AI policy.</p><a href="https://github.com/ace-step/ACE-Step-1.5" target="_blank" rel="noreferrer">ACE-Step repository ↗</a></div></article>
+        <article class="source-row"><span class="source-type">TEAM TO COMPLETE</span><div><h2>Close listening & AI use log</h2><p>Recording / edition: [confirm] · Track timestamp: [MM:SS–MM:SS] · Musical feature: [describe after listening] · AI tools and uses: [complete according to course policy].</p></div></article>
+      </div>
+      <div class="citation-note">The prototype embeds no commercial recording. Its eight-note phrase is an original demo motif. ACE-Step generates a new accompaniment layer from that motif; results are experiments, not authentic regional presets. Keep this notice or update it to match the final materials.</div>
+    </section>
+  </main>
+  <div class="notice" id="siteNotice" role="status" aria-live="polite"></div>
+  <footer><a class="brand" href="#home" data-page-link="home"><span class="brand-mark">T</span><span>TUNEATLAS <small>STUDENT PROJECT / UCUG 2603</small></span></a><span>PLACE IS A QUESTION, NOT A PRESET.</span><button class="footer-link" data-page-link="home">Back to overview ↑</button></footer>
+  <script src="app.js"></script>
+</body>
+</html>
