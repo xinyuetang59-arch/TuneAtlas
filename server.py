@@ -39,6 +39,7 @@ CASES = {
             {"track": "drums", "prompt": "Driving steady Chinese rock drum kit, firm kick and snare, persistent backbeat, raw live-band energy. Rhythm accompaniment only; no vocals or lead melody."},
             {"track": "bass", "prompt": "Electric bass guitar locking to a persistent rock pulse, simple grounded root movement, raw band texture. Bass accompaniment only; no vocals or lead melody."},
             {"track": "guitar", "prompt": "Gritty amplified electric rhythm guitar, driving repeated rock pulse, subtle pentatonic folk-like color without quoting a known tune. Rhythm accompaniment only; no vocals or lead melody."},
+            {"track": "percussion", "prompt": "Raw supporting hand percussion and accented hits reinforcing a driving Chinese rock pulse without adding a lead melody. Percussion accompaniment only; no vocals."},
         ],
     },
     "hongkong": {
@@ -62,6 +63,7 @@ CASES = {
             {"track": "drums", "prompt": "Light brushed jazz-pop drum groove with gentle swing and subtle syncopation, soft cymbal and snare, buoyant but restrained. Drum accompaniment only; no vocals or lead melody."},
             {"track": "bass", "prompt": "Warm upright-style bass supporting a light swung kayokyoku pop arrangement, simple walking or gently pulsing notes. Bass accompaniment only; no vocals or lead melody."},
             {"track": "keyboard", "prompt": "Warm piano and organ comping with light jazz-influenced syncopation, elegant gentle swing and a buoyant pulse. Keyboard accompaniment only; no vocals or lead melody."},
+            {"track": "strings", "prompt": "Light warm string ensemble sustaining gentle phrases behind a buoyant Showa kayokyoku arrangement. String accompaniment only; no vocals or lead melody."},
         ],
     },
     "korea": {
