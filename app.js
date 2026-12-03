@@ -5,8 +5,7 @@
   const durations = [0.5, 1, 1.5, 2];
   const grid = document.getElementById("noteGrid");
   const staff = document.getElementById("scoreStaff");
-  const tempo = document.getElementById("tempo");
-  const tempoValue = document.getElementById("tempoValue");
+  let currentTempo = 78;
   const noteData = defaults.map((pitch, i) => ({ pitch, length: defaultLengths[i] }));
   let audioContext;
   let activeNodes = [];
@@ -23,44 +22,52 @@
   let originalLoadToken = 0;
 
   const courseCases = {
-    hongkong: { region: "Hong Kong", year: "1979", title: "《狮子山下》", artist: "罗文 · Roman Tam", style: "Cantopop · lyrical ballad", work: "Roman Tam, 《狮子山下》 (1979), 3:43.", route: "A Hong Kong television theme song associated with collective memory and mutual support. Treat that association as historical framing, not a single meaning shared by every listener.", time: "Full track 3:43. Confirm the release edition and select an exact listening excerpt.", listen: "Listen for the lyrical melody, steady four-beat pulse, gradually layered strings and backing vocals, and the way the arrangement supports the vocal line.", track: "strings", instrument: "keyboard, bass, light drums and strings", copy: "The supplied song guide describes a steady pop-ballad pulse and a gradual string and backing-vocal build. This prototype translates those cues into a multi-layer arrangement without reproducing the song.", prompt: "Warm sustained strings, restrained rising phrases and a steady 4/4 Cantopop ballad feel; accompaniment only, leave space for the supplied motif.", borrow: "Suggested reference features: lyrical ballad support, sustained strings and gradual textural build. This is a prompt for a new accompaniment, not a reproduction of the record.", art: "HONG KONG<br>CANTOPOP" },
-    taiwan: { region: "Taiwan", year: "1990", title: "《向前走》", artist: "林强 · Lim Giong", style: "New Taiwanese-language pop · electronic rock", work: "Lim Giong, 《向前走》 (1990), 6:07.", route: "The supplied guide links the song to Taiwanese-language pop, electronic rock and urban movement. The category refers to this song’s scene and language context, not all Taiwanese music.", time: "Full track 6:07. Confirm the release edition and select an exact listening excerpt.", listen: "Listen for the repeated electronic rhythm, synth timbre and forward-moving pulse; compare how those layers frame the melody.", track: "synth", instrument: "electronic drums, bass, synth and rhythm guitar", copy: "The guide highlights electronic sound and a repeated figure associated with forward motion. The prototype translates those traits into a multi-layer synth-rock accompaniment.", prompt: "Bright analog synthesizer, insistent repeating figure, forward-moving pulse and electronic-rock energy; synth accompaniment only, no vocals or new lead melody.", borrow: "Suggested reference features: an electronic repeating figure and forward propulsion. These are selected arrangement cues, not a complete definition of Taiwanese music.", art: "TAIWAN<br>ELECTRONIC ROCK" },
-    mainland: { region: "Mainland China", year: "1986", title: "《一无所有》", artist: "崔健 · Cui Jian", style: "Chinese rock · folk-rock / ‘Northwest Wind’ framing", work: "Cui Jian, 《一无所有》 (1986), 5:35.", route: "The supplied guide connects electric rock instrumentation with folk melodic materials and the ‘Northwest Wind’ label. That label is a historical frame to examine, not a sound shared by all mainland Chinese popular music.", time: "Full track 5:35. Confirm the release edition and select an exact listening excerpt.", listen: "Listen for the persistent drum-and-bass pulse, gritty vocal delivery, electric-guitar texture and folk-like melodic color described in the guide.", track: "guitar", instrument: "drums, bass and electric guitar", copy: "This case focuses on a specific 1980s Chinese rock recording and the way folk references were framed in rock instrumentation.", prompt: "Gritty amplified electric guitar, driving repeated rock pulse, raw live-band energy and subtle pentatonic folk-like melodic color; guitar accompaniment only, leave space for supplied motif.", borrow: "Suggested reference features: electric-guitar drive, persistent rock pulse and folk-like melodic color. The model should create a new multi-layer arrangement, not copy the song.", art: "MAINLAND CHINA<br>CHINESE ROCK" },
-    japan: { region: "Japan", year: "1961", title: "《上を向いて歩こう》", artist: "坂本九 · Kyu Sakamoto", style: "Shōwa kayōkyoku · Japanese pop", work: "Kyu Sakamoto, 《上を向いて歩こう》 (1961), 3:10; arranger: Hachidai Nakamura, per the supplied guide.", route: "The song is an example of postwar Japanese popular song, commonly discussed under kayōkyoku. Its international circulation also raises questions about translation, naming and how a song is marketed abroad.", time: "Full track 3:10. Confirm the recording edition and select an exact listening excerpt.", listen: "Listen for the jazz-influenced swing and syncopation noted in the guide, along with the relationship between flexible vocal phrasing and accompaniment.", track: "keyboard", instrument: "brush-style drums, bass and swinging keyboard", copy: "This case uses the guide’s jazz-influenced swing and syncopation as cues for a multi-layer kayōkyoku-inspired accompaniment.", prompt: "Light jazz-influenced syncopation, warm piano and organ comping, buoyant pulse and elegant gentle swing inspired by Shōwa kayōkyoku; keyboard accompaniment only.", borrow: "Suggested reference features: gentle swing, syncopation and keyboard comping. This is a limited arrangement comparison, not a claim that all Japanese pop sounds alike.", art: "JAPAN<br>SHŌWA KAYŌKYOKU" },
-    korea: { region: "South Korea", year: "1992", title: "《난 알아요》", artist: "서태지와 아이들 · Seo Taiji and Boys", style: "Early K-pop · dance-pop / New Jack Swing", work: "Seo Taiji and Boys, 《난 알아요》 (“I Know,” 1992), 3:48.", route: "The guide presents this as an early K-pop case combining rap-like delivery, electronic syncopation and dance-pop. It can open discussion of genre hybridity and changing youth-oriented pop production in early-1990s South Korea.", time: "Full track 3:48. Confirm the recording edition and select an exact listening excerpt.", listen: "Listen for the contrast between spoken/rap-like and sung sections, syncopated electronic rhythm and synth texture described in the guide.", track: "drums", instrument: "syncopated drums, synth bass, synth and keyboard", copy: "The guide emphasizes rhythmic syncopation and a mix of rap-like and sung sections. This prototype keeps the user’s motif in the foreground and builds a multi-layer dance groove around it.", prompt: "Tight electronic kick and snare, swung syncopated groove, crisp hi-hats and energetic early-1990s dance-pop feel inspired by New Jack Swing; drums only, no vocals.", borrow: "Suggested reference features: syncopated dance groove and an electronic drum palette. This new instrumental backing does not recreate the original song or its vocal performance.", art: "SOUTH KOREA<br>EARLY K-POP" }
+    hongkong: { region: "Hong Kong", year: "1979", bpm: 78, title: "Below the Lion Rock", artist: "Roman Tam", style: "Cantopop · lyrical ballad", work: "Roman Tam, “Below the Lion Rock” (1979), 3:43.", route: "A Hong Kong television theme song associated with collective memory and mutual support. Treat that association as historical framing, not a single meaning shared by every listener.", time: "Full track 3:43. Confirm the release edition and select an exact listening excerpt.", listen: "Listen for the lyrical melody, steady four-beat pulse, gradually layered strings and backing vocals, and the way the arrangement supports the vocal line.", track: "strings", instrument: "keyboard, bass, light drums and strings", copy: "The supplied song guide describes a steady pop-ballad pulse and a gradual string and backing-vocal build. This prototype translates those cues into a multi-layer arrangement without reproducing the song.", prompt: "Warm sustained strings, restrained rising phrases and a steady 4/4 Cantopop ballad feel; accompaniment only, leave space for the supplied motif.", borrow: "Suggested reference features: lyrical ballad support, sustained strings and gradual textural build. This is a prompt for a new accompaniment, not a reproduction of the record.", art: "HONG KONG<br>CANTOPOP" },
+    taiwan: { region: "Taiwan", year: "1990", bpm: 125, title: "Marching Forward", artist: "Lim Giong", style: "New Taiwanese-language pop · electronic rock", work: "Lim Giong, “Marching Forward” (1990), 6:07.", route: "The supplied guide links the song to Taiwanese-language pop, electronic rock and urban movement. The category refers to this song’s scene and language context, not all Taiwanese music.", time: "Full track 6:07. Confirm the release edition and select an exact listening excerpt.", listen: "Listen for the repeated electronic rhythm, synth timbre and forward-moving pulse; compare how those layers frame the melody.", track: "synth", instrument: "electronic drums, bass, synth and rhythm guitar", copy: "The guide highlights electronic sound and a repeated figure associated with forward motion. The prototype translates those traits into a multi-layer synth-rock accompaniment.", prompt: "Bright analog synthesizer, insistent repeating figure, forward-moving pulse and electronic-rock energy; synth accompaniment only, no vocals or new lead melody.", borrow: "Suggested reference features: an electronic repeating figure and forward propulsion. These are selected arrangement cues, not a complete definition of Taiwanese music.", art: "TAIWAN<br>ELECTRONIC ROCK" },
+    mainland: { region: "Mainland China", year: "1986", bpm: 125, title: "Nothing to My Name", artist: "Cui Jian", style: "Chinese rock · folk-rock / ‘Northwest Wind’ framing", work: "Cui Jian, “Nothing to My Name” (1986), 5:35.", route: "The supplied guide connects electric rock instrumentation with folk melodic materials and the ‘Northwest Wind’ label. That label is a historical frame to examine, not a sound shared by all mainland Chinese popular music.", time: "Full track 5:35. Confirm the release edition and select an exact listening excerpt.", listen: "Listen for the persistent drum-and-bass pulse, gritty vocal delivery, electric-guitar texture and folk-like melodic color described in the guide.", track: "guitar", instrument: "drums, bass and electric guitar", copy: "This case focuses on a specific 1980s Chinese rock recording and the way folk references were framed in rock instrumentation.", prompt: "Gritty amplified electric guitar, driving repeated rock pulse, raw live-band energy and subtle pentatonic folk-like melodic color; guitar accompaniment only, leave space for supplied motif.", borrow: "Suggested reference features: electric-guitar drive, persistent rock pulse and folk-like melodic color. The model should create a new multi-layer arrangement, not copy the song.", art: "MAINLAND CHINA<br>CHINESE ROCK" },
+    japan: { region: "Japan", year: "1961", bpm: 73, title: "Ue o Muite Arukō (Sukiyaki)", artist: "Kyu Sakamoto", style: "Shōwa kayōkyoku · Japanese pop", work: "Kyu Sakamoto, “Ue o Muite Arukō” (1961), 3:10; arranger: Hachidai Nakamura, per the supplied guide.", route: "The song is an example of postwar Japanese popular song, commonly discussed under kayōkyoku. Its international circulation also raises questions about translation, naming and how a song is marketed abroad.", time: "Full track 3:10. Confirm the recording edition and select an exact listening excerpt.", listen: "Listen for the jazz-influenced swing and syncopation noted in the guide, along with the relationship between flexible vocal phrasing and accompaniment.", track: "keyboard", instrument: "brush-style drums, bass and swinging keyboard", copy: "This case uses the guide’s jazz-influenced swing and syncopation as cues for a multi-layer kayōkyoku-inspired accompaniment.", prompt: "Light jazz-influenced syncopation, warm piano and organ comping, buoyant pulse and elegant gentle swing inspired by Shōwa kayōkyoku; keyboard accompaniment only.", borrow: "Suggested reference features: gentle swing, syncopation and keyboard comping. This is a limited arrangement comparison, not a claim that all Japanese pop sounds alike.", art: "JAPAN<br>SHŌWA KAYŌKYOKU" },
+    korea: { region: "South Korea", year: "1992", bpm: 113, title: "I Know", artist: "Seo Taiji and Boys", style: "Early K-pop · dance-pop / New Jack Swing", work: "Seo Taiji and Boys, “I Know” (1992), 3:48.", route: "The guide presents this as an early K-pop case combining rap-like delivery, electronic syncopation and dance-pop. It can open discussion of genre hybridity and changing youth-oriented pop production in early-1990s South Korea.", time: "Full track 3:48. Confirm the recording edition and select an exact listening excerpt.", listen: "Listen for the contrast between spoken/rap-like and sung sections, syncopated electronic rhythm and synth texture described in the guide.", track: "drums", instrument: "syncopated drums, synth bass, synth and keyboard", copy: "The guide emphasizes rhythmic syncopation and a mix of rap-like and sung sections. This prototype keeps the user’s motif in the foreground and builds a multi-layer dance groove around it.", prompt: "Tight electronic kick and snare, swung syncopated groove, crisp hi-hats and energetic early-1990s dance-pop feel inspired by New Jack Swing; drums only, no vocals.", borrow: "Suggested reference features: syncopated dance groove and an electronic drum palette. This new instrumental backing does not recreate the original song or its vocal performance.", art: "SOUTH KOREA<br>EARLY K-POP" }
   };
 
-  Object.assign(courseCases.hongkong, { layers: ["键盘", "贝斯", "鼓组", "弦乐"], cover: "assets/covers/hongkong.jpg", coverAlt: "罗文 1979 年专辑《好歌献给您》封面", coverCaption: "《狮子山下》 · 1979", audio: "assets/audio/hongkong.mp3" });
-  Object.assign(courseCases.taiwan, { layers: ["鼓组", "贝斯", "合成器", "吉他"], cover: "assets/covers/taiwan.jpg", coverAlt: "林强 1990 年专辑《向前走》封面", coverCaption: "《向前走》 · 1990", audio: "assets/audio/taiwan.mp3" });
-  Object.assign(courseCases.mainland, { instrument: "drums, bass, electric guitar and percussion", layers: ["鼓组", "贝斯", "吉他", "打击乐"], cover: "assets/covers/mainland.jpg", coverAlt: "崔健专辑《新长征路上的摇滚》封面，其中收录《一无所有》", coverCaption: "《一无所有》 · 1986", audio: "assets/audio/mainland.mp3" });
-  Object.assign(courseCases.japan, { instrument: "brush-style drums, bass, swinging keyboard and strings", layers: ["鼓组", "贝斯", "键盘", "弦乐"], cover: "assets/covers/japan.jpg", coverAlt: "坂本九《上を向いて歩こう》1961 年原版单曲封面", coverCaption: "《上を向いて歩こう》 · 1961 年单曲", audio: "assets/audio/japan.mp3" });
-  Object.assign(courseCases.korea, { layers: ["鼓组", "贝斯", "合成器", "键盘"], cover: "assets/covers/korea.jpg", coverAlt: "徐太志和孩子们 1992 年首张同名专辑封面", coverCaption: "《난 알아요》 · 1992", audio: "assets/audio/korea.mp3" });
+  Object.assign(courseCases.hongkong, { layers: ["Original drum stem (M4A)", "Keyboard", "Bass", "Strings"], drumAudio: "assets/audio/Drum-hongkong.m4a", cover: "assets/covers/hongkong.jpg", coverAlt: "Cover of Roman Tam’s 1979 album Songs for You", coverCaption: "Below the Lion Rock · 1979", audio: "assets/audio/hongkong.mp3" });
+  Object.assign(courseCases.taiwan, { layers: ["Original drum stem (M4A)", "Bass", "Synth", "Guitar"], drumAudio: "assets/audio/Drum-taiwan.m4a", cover: "assets/covers/taiwan.jpg", coverAlt: "Cover of Lim Giong’s 1990 album Marching Forward", coverCaption: "Marching Forward · 1990", audio: "assets/audio/taiwan.mp3" });
+  Object.assign(courseCases.mainland, { instrument: "drums, bass, electric guitar and percussion", layers: ["Original drum stem (M4A)", "Bass", "Guitar", "Percussion"], drumAudio: "assets/audio/Drum-mainland.m4a", cover: "assets/covers/mainland.jpg", coverAlt: "Cover of Cui Jian’s album Rock ’n’ Roll on the New Long March, which includes Nothing to My Name", coverCaption: "Nothing to My Name · 1986", audio: "assets/audio/mainland.mp3" });
+  Object.assign(courseCases.japan, { instrument: "brush-style drums, bass, swinging keyboard and strings", layers: ["Original drum stem (M4A)", "Bass", "Keyboard", "Strings"], drumAudio: "assets/audio/Drum-japan.m4a", cover: "assets/covers/japan.jpg", coverAlt: "Cover of Kyu Sakamoto’s original 1961 single Ue o Muite Arukō", coverCaption: "Ue o Muite Arukō · 1961 single", audio: "assets/audio/japan.mp3" });
+  Object.assign(courseCases.korea, { layers: ["Original drum stem (M4A)", "Bass", "Synth", "Keyboard"], drumAudio: "assets/audio/Drum-korea.m4a", cover: "assets/covers/korea.jpg", coverAlt: "Cover of Seo Taiji and Boys’ 1992 self-titled debut album", coverCaption: "I Know · 1992", audio: "assets/audio/korea.mp3" });
+
+  const sunoSketches = {
+    hongkong: ["assets/audio/suno-hongkong.wav", "Hong Kong · arrangement sketch", "78 BPM · C major · 1970s television-theme ballad cues.", `Create a short, loopable instrumental backing bed in 4/4 at exactly 78 BPM, in C major. Warm 1970s Hong Kong television-theme ballad atmosphere. Use a clear piano introduction, a steady restrained drum-kit pulse, warm bass, and sustained orchestral strings. Let the piano play brief answering phrases in the gaps, while the strings gradually rise in register and intensity toward a fuller climax. Add gentle wind-like counterlines that support, but do not copy, the lead. Keep the arrangement lyrical, spacious, and emotionally uplifting. Accompaniment only: no vocals, lyrics, choir, speech, solo, or new lead melody. Leave the foreground clear for a separate eight-note melody. Do not use electronic dance production.`],
+    taiwan: ["assets/audio/suno-taiwan.wav", "Taiwan · arrangement sketch", "125 BPM · C major · early-1990s electronic-rock cues.", `Create a short, loopable instrumental backing bed in 4/4 at exactly 125 BPM, in C major. Energetic early-1990s Taiwanese electronic rock with a forward-moving urban feel. Begin with a bright repeating synthesizer figure, then bring in a firm drum-kit beat, prominent bass, and steady rhythm-guitar chords. Add a warm string-like synthesizer pad that gradually thickens the texture. Keep the groove direct and driving, with the repeating synth figure acting as a background hook rather than a lead melody. Accompaniment only: no vocals, lyrics, backing vocals, speech, guitar solo, or new lead melody. Leave the foreground clear for a separate eight-note melody. Avoid a glossy modern EDM sound.`],
+    mainland: ["assets/audio/suno-mainland.wav", "Mainland China · arrangement sketch", "125 BPM · C minor · raw rock-band cues with brief wind-instrument responses.", `Create a short, loopable instrumental backing bed in 4/4 at exactly 125 BPM, in C minor. Raw, forceful Chinese rock-band arrangement with a steady drum-and-bass pulse. Begin with a sustained, warm synthesizer texture and repeating electric-guitar chords; build into a stronger drum kit and prominent bass. Add brief, bright suona- or flute-like responses only in the gaps between phrases, as instrumental color rather than a continuous lead. Let the bass and percussion gain weight at transitions. Keep the sound tense, direct, and live-band oriented. Accompaniment only: no vocals, lyrics, speech, long instrumental solo, or new lead melody. Keep all fills harmonically compatible with C minor and leave the foreground clear for a separate eight-note melody.`],
+    japan: ["assets/audio/suno-japan.wav", "Japan · arrangement sketch", "73 BPM · C major · early-1960s orchestral-pop cues.", `Create a short, loopable instrumental backing bed in 4/4 at exactly 73 BPM, in C major. Gentle early-1960s Japanese orchestral pop atmosphere with a steady, unhurried pulse. Use a bright marimba- or xylophone-like timbre for a brief introductory figure, warm sustained strings for harmonic support, soft drums, and a clear bass line. Add a mellow low-register, bassoon-like wind color as a short counterline between phrases. Keep the accompaniment light, melodic, and spacious, with a subtle swing in the phrasing. Accompaniment only: no vocals, lyrics, whistling lead, speech, solo, or new lead melody. Leave the foreground clear for a separate eight-note melody.`],
+    korea: ["assets/audio/suno-korea.wav", "South Korea · arrangement sketch", "113 BPM · C minor · early-1990s dance-pop / New Jack Swing cues.", `Create a short, loopable instrumental backing bed in 4/4 at exactly 113 BPM, in C minor. Early-1990s Korean dance-pop with a tight, syncopated New Jack Swing feel. Use a punchy drum kit with a strong kick, clear snare, and busy hi-hats; keep the bass loud, defined, and rhythmically active. Add short rhythm-guitar chord accents, a warm string-like synthesizer pad, bright bell-like accents at the starts of selected bars, and a short repeated high synthesizer figure in the background. Make the groove dense, energetic, and danceable while keeping the lead space open. Accompaniment only: no vocals, rap, lyrics, choir, speech, synth solo, or new lead melody. Leave the foreground clear for a separate eight-note melody.`]
+  };
 
   const caseContent = {
     hongkong: {
-      version: [["歌曲年份", "1979 年"], ["表演者", "罗文"], ["语言", "粤语"], ["专辑或影视来源", "香港电台同名电视剧《狮子山下》主题曲"], ["录音版本", "2023 年合辑《怀顾：一个顾嘉煇的时代》收录的 1979 年录音"]],
-      history: [["从社区故事到城市共同记忆", "1972 年起制作的《狮子山下》，早期讲述九龙徙置区一家三代的生活。剧集让观众先认识住房条件有限、仍然彼此照应的街坊生活，歌曲则成为这些故事的主题表达。"], ["从电视剧主题曲到公共演说", "2002 年，香港财政司司长在预算案演辞中引用歌曲副歌，向全港市民传递勉励。歌曲由原本面向电视剧观众的社区故事，逐渐进入更广泛的公共表达场合。"]],
-      analysis: [["旋律", "歌曲以主歌和副歌的交替构成清楚的段落感。主歌旋律较为舒展，副歌的音域和力度有所展开，形成从个人叙述走向集体表达的效果。歌曲主歌与副歌在旋律和节奏上有所变化，间奏也重新呈现了前段的旋律材料。"], ["节奏", "歌曲以稳定的四拍子脉动为基础，整体速度平稳。副歌中鼓组对第二、第四拍的强调，让拍感更鲜明；部分乐句加入切分和较短的音符，增加推进感。结尾的速度放缓，使歌曲收束得更从容。"], ["和声", "主歌与副歌之间出现调性对比，让副歌听起来更开阔。这里的重点不是复杂的和弦变化，而是和声配合段落转换，帮助歌曲从叙述走向较有力量的副歌。"], ["乐器", "钢琴提供前奏和和声基础；弦乐、木管和铜管在歌声间补充旋律线条，也让副歌的音响更饱满。鼓组在副歌中更突出，配器层次随段落逐渐扩展。"]]
+      version: [["Song year", "1979"], ["Performer", "Roman Tam"], ["Language", "Cantonese"], ["Album or screen source", "Theme song for the RTHK television series Below the Lion Rock"], ["Recording used", "The 1979 recording included on the 2023 compilation A Time to Remember: Joseph Koo"]],
+      history: [["From a neighborhood story to shared city memory", "Produced from 1972 onward, the early episodes of Below the Lion Rock followed three generations of a family in a Kowloon resettlement area. The series showed neighbors facing limited housing while supporting one another; the song became a musical expression of those stories."], ["From television theme to public speech", "In 2002, Hong Kong’s Financial Secretary quoted the song’s chorus in the budget speech to encourage the public. A song first heard by television audiences in the context of neighborhood stories entered a wider sphere of public expression."]],
+      analysis: [["Melody", "The alternation of verse and chorus gives the song a clear sectional shape. The verse melody is relatively spacious, while the chorus expands in range and intensity, creating a movement from personal narration toward collective expression. The interlude also recalls material heard earlier."], ["Rhythm", "A steady four-beat pulse underpins the song. The drums emphasize beats two and four more clearly in the chorus, while some phrases use syncopation and shorter notes to add forward motion. The tempo relaxes at the ending, giving the song a measured close."], ["Harmony", "A tonal contrast between verse and chorus helps the chorus sound more expansive. Rather than relying on complex chord changes, the harmony supports the section shift and helps the song move from narration into a more forceful chorus."], ["Instruments", "The piano establishes the introduction and harmonic base. Strings, woodwinds and brass add melodic lines between vocal phrases and make the chorus fuller. The drums become more prominent in the chorus, while the arrangement gradually builds in layers."]]
     },
     taiwan: {
-      version: [["歌曲年份", "1990 年"], ["表演者", "林强"], ["语言", "台语（台湾闽南语）"], ["专辑或影视来源", "同名专辑《向前走》"], ["录音版本", "滚石唱片发行的《向前走》录音及官方 MV"]],
-      history: [["北上谋生的青年经历", "林强退伍后从台湾中部来到台北寻找工作，做过唱片行店员和传播公司助理。这段经历成为歌曲的叙事基础，描绘青年离开故乡、前往城市谋生的过程。"], ["解严后的母语意识与创作选择", "1987 年台湾解严后，过去受到限制的书籍逐渐重新流通。林强在访谈中提到，阅读台语文著作影响了他对母语的认识，并促使他选择用台语创作。"], ["台北作为迁移目的地", "歌曲将台北描绘为青年前往寻找机会的目的地。MV 在当时新建的台北车站拍摄，使歌曲中的迁移故事与真实的城市空间产生联系。"]],
-      analysis: [["旋律", "歌曲的主要听觉记忆来自反复出现的核心句和具有号召感的演唱。反复的句子让听众容易抓住歌曲的方向感，也突出标题“向前走”所表达的行动意象。"], ["节奏", "歌曲采用较有推动力的四拍摇滚节奏，鼓和贝斯维持持续脉动，吉他的和弦伴奏强化前进感。与较慢、铺陈型的抒情歌相比，这种稳定推进的节奏让歌曲显得更有行动性。"], ["和声", "和声主要为旋律和节奏提供稳定支撑。和声没有抢走注意力，节奏和反复的主旋律更突出。"], ["乐器", "合成器音型在开头建立音响背景，之后吉他、鼓和贝斯加入，增强乐队感。后段增加类似弦乐的合成器音色与和声人声，使声音层次变厚，也令情绪进一步展开。"]]
+      version: [["Song year", "1990"], ["Performer", "Lim Giong"], ["Language", "Taiwanese Hokkien"], ["Album or screen source", "The album Marching Forward"], ["Recording used", "The Rock Records recording and official music video"]],
+      history: [["A young person’s experience of leaving home for work", "After completing military service, Lim Giong moved from central Taiwan to Taipei to look for work. He worked in a record shop and as an assistant at a media company. This experience informed the song’s story of a young person leaving home to make a living in the city."], ["Mother-tongue awareness after the end of martial law", "After martial law ended in Taiwan in 1987, books that had previously been restricted gradually circulated again. In an interview, Lim said that reading works written in Taiwanese influenced his awareness of his mother tongue and encouraged him to write in Taiwanese Hokkien."], ["Taipei as a destination for migration", "The song presents Taipei as a destination for young people seeking opportunity. The music video was filmed at the newly built Taipei Main Station, connecting the migration story to a real urban space."]],
+      analysis: [["Melody", "The song’s main melodic hook returns repeatedly and is delivered with an anthemic quality. Repetition gives listeners a clear sense of direction and reinforces the forward movement suggested by the title, Marching Forward."], ["Rhythm", "The song uses a propulsive four-beat rock groove. Drums and bass maintain a steady pulse, while guitar chords strengthen the sense of motion. Compared with a slower, more expansive ballad, this steady drive gives the song a more active character."], ["Harmony", "The harmony mainly supports the melody and rhythm. It stays in the background, allowing the pulse and recurring melodic line to remain prominent."], ["Instruments", "A synth figure establishes the sound at the opening; guitar, drums and bass then join to strengthen the band texture. Later, string-like synthesizer sounds and backing vocals thicken the arrangement and extend its emotional arc."]]
     },
     mainland: {
-      version: [["歌曲年份", "1986 年（首次受到广泛关注的演出）"], ["表演者", "崔健"], ["语言", "普通话"], ["专辑或影视来源", "1989 年专辑《新长征路上的摇滚》"], ["录音版本", "1989 年专辑录音版"]],
-      history: [["从个人情感出发的创作起点", "崔健曾将《一无所有》描述为一首简单的情歌。歌曲最初通过一个「我」向「你」发问，表达一个自觉一无所有的人能否得到对方的爱。"], ["北京演出使歌曲进入公众视野", "1986 年，北京举办纪念国际和平年的大型演唱会。崔健受邀登台演唱《一无所有》，歌曲由此获得更广泛的关注。"], ["从个人表达转变为集体表达", "1980 年代末，北京大学学生宿舍经常通过卡式录音机播放这首歌。1989 年，学生又在运动中唱起它。原本属于个人的第一人称「我」，在集体演唱中获得了共同处境的表达意义。"]],
-      analysis: [["旋律", "主唱以强烈、接近呼喊的方式呈现旋律，歌词中的追问和核心句反复出现，使歌曲带有持续施压的感觉。不仅旋律靠流畅、装饰性的歌唱吸引了听众，而且演唱的力度和语气也成为了表达的一部分。"], ["节奏", "鼓、贝斯和电吉他构成稳定而有冲击力的摇滚脉动。节奏为主唱的强烈表达提供支撑，也让歌曲具有适合现场合唱的能量。"], ["和声", "和声以摇滚乐队的整体音响托住主旋律。和声与节奏形成稳定底层，让人声和器乐的张力更突出。"], ["乐器", "电吉他和节奏组建立摇滚音响，间奏中有明显的唢呐音色，在人声的部分可以听到类似笛子的回应旋律。唢呐与电吉他并置，产生传统音色和现代摇滚音响之间的对照。访谈中，崔健回忆自己创作时是抱着吉他组合旋律和节拍，后来填入歌词才意识到它成为一首“中国歌”。他并没有把“民族乐器加摇滚”当成固定公式，可以帮助我们把作品理解为一种创作和组合的结果，"]]
+      version: [["Song year", "1986 (performance that first drew wide attention)"], ["Performer", "Cui Jian"], ["Language", "Mandarin"], ["Album or screen source", "The 1989 album Rock ’n’ Roll on the New Long March"], ["Recording used", "The 1989 album recording"]],
+      history: [["A personal starting point", "Cui Jian described Nothing to My Name as a simple love song. It begins with an “I” asking a “you” whether someone who feels they have nothing can still be loved."], ["A Beijing performance brings the song public attention", "In 1986, Beijing hosted a major concert marking the International Year of Peace. Cui Jian was invited to perform Nothing to My Name, and the song gained wider attention."], ["From personal expression to collective expression", "In the late 1980s, students at Peking University often played the song on cassette players in their dormitories. Students also sang it during the 1989 movement. In collective performance, the personal first-person “I” could express a shared sense of circumstance."]],
+      analysis: [["Melody", "The singer delivers the melody forcefully, almost as a shout. Repeated questions and a recurring central phrase create a sense of pressure. The song’s expression comes not only from its melodic shape but also from the intensity and attitude of the vocal delivery."], ["Rhythm", "Drums, bass and electric guitar create a steady, forceful rock pulse. The rhythm supports the singer’s intense delivery and gives the song energy that lends itself to live group singing."], ["Harmony", "The rock-band texture supports the lead melody. A stable harmonic and rhythmic foundation makes the tension between voice and instruments more prominent."], ["Instruments", "Electric guitar and the rhythm section establish the rock sound. A suona is prominent in the instrumental break, and a flute-like response can be heard around the vocal passages. Placing suona beside electric guitar creates a contrast between timbres associated with different musical traditions. Cui recalled in an interview that he worked out the melody and rhythm with a guitar, and only after adding the lyrics realized it had become a “Chinese song.” He did not treat “traditional instrument plus rock” as a fixed formula; the recording is better understood as the result of a particular act of composition and combination."]]
     },
     japan: {
-      version: [["歌曲年份", "1961 年"], ["表演者", "坂本九"], ["语言", "日语"], ["专辑或影视来源", "日本单曲发行；1963 年以 Sukiyaki 为名在美国发行"], ["录音版本", "坂本九日语原录音（单声道版本）"]],
-      history: [["NHK 电视节目与歌曲传播", "歌曲最初由中村八大为自己的音乐会创作，永六辅填词，坂本九于 1961 年东京音乐会上演唱，随后又通过 NHK 电视节目传播。"], ["美军广播与美国流行音乐的影响", "驻日美军电台播放美国流行音乐，年轻的坂本九通过广播接触并学习美国流行歌曲，也曾在服务美军的场所表演。"], ["反安保运动与歌词的时代解读", "词作者永六辅曾参与反对修订《日美安全保障条约》的运动。PBS 将歌词中独自走路、抬头忍住眼泪的形象与抗议受挫联系起来。不过，歌词并未直接提及条约，因此这一政治含义属于一种历史解读。"], ["国际发行中的日本形象", "1963 年，歌曲以 Sukiyaki 为名在美国发行，保留了日语原录音，但唱片标题改用了日本菜名。这一命名影响了海外听众对歌曲及日本的联想。"]],
-      analysis: [["旋律", "歌曲以容易记忆的主旋律为中心，旋律线条由演唱者清楚呈现，器乐间奏则延续歌曲的旋律记忆。录音中有口哨般的旋律段落。"], ["节奏", "录音的速度较慢，听起来有稳定、规律的拍感。节奏没有突出强烈的舞曲推进，而是为人声旋律留出空间。原曲伴奏带有管弦乐色彩，而且演唱中的音节处理与摇滚乐、摇滚abilly风格有关。"], ["和声", "旋律和伴奏形成较清楚、易跟随的流行歌曲框架。旋律带有大调五声音阶特征，有助于解释其旋律为什么容易被记住。"], ["乐器", "录音中开头可听到类似木琴或马林巴的明亮音色，低音区有较暗的管乐色彩，之后由人声承担主要旋律。"]]
+      version: [["Song year", "1961"], ["Performer", "Kyu Sakamoto"], ["Language", "Japanese"], ["Album or screen source", "Released as a Japanese single; issued in the United States in 1963 under the title Sukiyaki"], ["Recording used", "Sakamoto’s original Japanese recording (mono)" ]],
+      history: [["NHK television and the song’s circulation", "Hachidai Nakamura wrote the song for his own concert, with lyrics by Rokusuke Ei. Kyu Sakamoto performed it at a Tokyo concert in 1961, and it later circulated through NHK television."], ["U.S. military radio and American pop influence", "U.S. military radio stations in Japan broadcast American popular music. As a young musician, Sakamoto encountered and learned American pop through radio, and he also performed at venues serving U.S. military personnel."], ["The Anpo protests and historical readings of the lyrics", "Lyricist Rokusuke Ei took part in protests against revision of the U.S.–Japan Security Treaty. PBS connects the image of walking alone and holding back tears with the defeat of the protests. The lyrics do not mention the treaty directly, however, so this political meaning is a historical interpretation."], ["Japan’s image in international release", "In 1963, the song was released in the United States as Sukiyaki. The original Japanese recording was retained, but the title was changed to the name of a Japanese dish. That naming shaped some overseas listeners’ associations with the song and Japan."]],
+      analysis: [["Melody", "The song centers on a memorable lead melody, clearly presented by the singer. The instrumental interlude extends the melodic memory, and the recording includes a whistled-sounding passage."], ["Rhythm", "The recording has a relatively slow tempo and a steady, regular pulse. Rather than emphasizing a strong dance drive, the rhythm leaves space for the vocal melody. The arrangement has an orchestral color, while the syllabic vocal phrasing is associated with rock and rockabilly styles."], ["Harmony", "The melody and accompaniment form a clear, accessible popular-song framework. The melody’s major-pentatonic character helps explain why it is easy to remember."], ["Instruments", "The opening features a bright xylophone- or marimba-like timbre, followed by a darker low-register wind color. The voice then carries the main melody."]]
     },
     korea: {
-      version: [["歌曲年份", "1992 年"], ["表演者", "徐太志和孩子们（Seo Taiji and Boys）"], ["语言", "韩语"], ["专辑或影视来源", "1992 年首张同名专辑"], ["录音版本", "组合官方修复版 MV 对应录音"]],
-      history: [["美国流行音乐与新的创作工具", "徐太志离开重金属乐队 Sinawe 后，开始尝试使用采样器和电子乐器制作伴奏，并向舞者梁铉锡学习舞蹈。他希望将自己接触到的美国流行音乐元素融入创作。"], ["梨泰院俱乐部与美国黑人舞曲传播", "首尔梨泰院靠近龙山美军基地，部分原先主要服务美军的俱乐部逐渐向韩国顾客开放，成为当地舞者接触美国黑人流行音乐和舞步的渠道。这一环境为 New Jack Swing 等舞曲元素在韩国的传播提供了条件。"], ["电视演出与韩国年轻听众的接受", "1992 年 4 月 11 日，组合登上 MBC 节目。一位评委认为歌曲旋律偏弱，但节目播出后却获得公众热烈支持。这反映出韩国年轻听众对新型流行音乐表达方式的接受。"]],
-      analysis: [["旋律", "歌曲在人声表达上结合了说唱段落与旋律性较强的副歌。两种唱法形成对比：说唱强调节奏和语言推进，副歌则提供更容易记忆和跟唱的旋律中心。这样的结构使人声本身成为编曲的重要组成部分。"], ["节奏", "歌曲以鲜明的舞曲节拍为基础，鼓组和贝斯提供持续推进的律动。短促、重复的高音合成器音型从开头延续到主歌，形成稳定的节奏性标记；节拍上的铃声般重音则增加了层次。"], ["和声", "和声为说唱与副歌提供流行歌曲框架。现阶段可以强调段落之间的听感对比：主歌更突出节奏和说唱，副歌则让旋律性与人声层次变得更明显。"], ["乐器", "电子鼓、贝斯和合成器构成明显的电子舞曲质感。歌曲同时把说唱、流行演唱和摇滚元素放在同一首歌中。学术研究将 Seo Taiji and Boys 的音乐描述为结合说唱、灵魂乐、摇滚和电子舞曲等多种元素的流行音乐实践。"]]
+      version: [["Song year", "1992"], ["Performer", "Seo Taiji and Boys"], ["Language", "Korean"], ["Album or screen source", "The group’s self-titled debut album (1992)"], ["Recording used", "The recording accompanying the group’s restored official music video"]],
+      history: [["American pop and new production tools", "After leaving the heavy-metal band Sinawe, Seo Taiji began experimenting with samplers and electronic instruments for accompaniment. He also learned dance from Yang Hyun-suk and wanted to incorporate elements of American popular music into his work."], ["Itaewon clubs and the circulation of Black American dance music", "Itaewon in Seoul is near the Yongsan U.S. military base. Some clubs that had mainly served U.S. personnel gradually opened to Korean customers, giving local dancers opportunities to encounter Black American popular music and dance. This setting helped create conditions for the circulation of dance styles such as New Jack Swing in South Korea."], ["Television performance and young Korean listeners", "The group appeared on an MBC program on April 11, 1992. One judge criticized the song’s melody as weak, but it received strong public support after the broadcast. This response reflected young Korean listeners’ openness to new forms of popular-music expression."]],
+      analysis: [["Melody", "The vocal arrangement combines rap sections with a more melodic chorus. The contrast lets the rap emphasize rhythm and verbal flow, while the chorus provides a memorable melodic center for listeners to sing along with. The voice itself is therefore an important part of the arrangement."], ["Rhythm", "A clear dance beat anchors the song, with drums and bass creating continuous momentum. A short, repeated high synth figure carries from the opening into the verse, acting as a rhythmic marker; bell-like accents add another layer."], ["Harmony", "The harmony provides a popular-song framework for both rap and chorus. The contrast between sections is especially audible: the verse foregrounds rhythm and rap, while the chorus brings melody and layered vocals to the front."], ["Instruments", "Electronic drums, bass and synthesizers create a distinctly electronic dance texture. The song combines rap, pop singing and rock elements. Scholarship has described Seo Taiji and Boys’ music as a popular-music practice combining rap, soul, rock and electronic dance music."]]
     }
   };
 
@@ -170,7 +177,7 @@
     osc.connect(gain).connect(ctx.destination); osc.start(start); osc.stop(start + Math.max(0.09, length + 0.03)); activeNodes.push(osc);
   }
   function play(kind) {
-    stopSound(); const ctx = audio(); const beat = 60 / Number(tempo.value); let cursor = ctx.currentTime + 0.08;
+    stopSound(); const ctx = audio(); const beat = 60 / currentTempo; let cursor = ctx.currentTime + 0.08;
     const arranged = kind === "arrangement";
     const phraseBeats = noteData.reduce((sum, note) => sum + note.length, 0);
     const targetSeconds = kind === "motifloop" && Number.isFinite(generatedPlayer.duration) ? generatedPlayer.duration : 20;
@@ -191,20 +198,57 @@
   document.getElementById("playMelody").addEventListener("click", () => play("motif"));
   document.getElementById("playArrangement").addEventListener("click", () => play("motif"));
   const generatedPlayer = document.getElementById("generatedAudio");
-  generatedPlayer.addEventListener("play", () => play("motifloop"));
-  generatedPlayer.addEventListener("pause", () => { if (!generatedPlayer.ended) stopSound(); });
-  generatedPlayer.addEventListener("ended", stopSound);
+  const drumPlayer = document.getElementById("drumReferenceAudio");
+  let drumGainReady = false;
+  function prepareDrumGain() {
+    if (drumGainReady) return;
+    const ctx = audio();
+    const source = ctx.createMediaElementSource(drumPlayer);
+    const gain = ctx.createGain();
+    gain.gain.value = 1.45;
+    source.connect(gain).connect(ctx.destination);
+    drumGainReady = true;
+  }
+  function syncDrumToArrangement(force = false) {
+    if (!drumPlayer.src || !generatedPlayer.src || !Number.isFinite(drumPlayer.duration)) return;
+    const target = Math.min(generatedPlayer.currentTime, Math.max(0, drumPlayer.duration - 0.05));
+    if (force || Math.abs(drumPlayer.currentTime - target) > 0.18) drumPlayer.currentTime = target;
+  }
+  generatedPlayer.addEventListener("play", () => {
+    play("motifloop");
+    syncDrumToArrangement(true);
+    try { prepareDrumGain(); } catch (_) { /* Preserve normal playback if browser audio routing is unavailable. */ }
+    drumPlayer.play().catch(() => {
+      document.getElementById("generationStatus").textContent = "The arrangement is ready, but this browser cannot play the M4A drum stem. Check browser audio support and the file.";
+    });
+  });
+  generatedPlayer.addEventListener("pause", () => {
+    if (!generatedPlayer.ended) stopSound();
+    drumPlayer.pause();
+  });
+  generatedPlayer.addEventListener("seeking", () => syncDrumToArrangement(true));
+  generatedPlayer.addEventListener("timeupdate", () => syncDrumToArrangement());
+  generatedPlayer.addEventListener("ended", () => { stopSound(); drumPlayer.pause(); });
+  drumPlayer.addEventListener("loadedmetadata", () => {
+    if (!generatedPlayer.paused) syncDrumToArrangement(true);
+  });
   document.getElementById("resetMelody").addEventListener("click", () => {
     noteData.forEach((note, i) => { note.pitch = defaults[i]; note.length = defaultLengths[i]; });
     renderControls(); renderStaff(); showNotice("Motif reset to its original notes.");
   });
-  tempo.addEventListener("input", () => { tempoValue.value = `${tempo.value} BPM`; });
-
   const tooltip = document.getElementById("mapTooltip");
+  const mapContext = {
+    hongkong: "Pearl River Delta · Hong Kong is marked as a city case, not a separate country outline.",
+    taiwan: "Taiwan island case · the project focuses on Lim Giong’s Taiwanese-language pop.",
+    mainland: "Mainland China · Hainan is drawn separately; South China Sea island groups are enlarged schematically.",
+    japan: "Japanese archipelago · the main islands and Hokkaido are shown.",
+    korea: "Korean Peninsula · South Korea is the selected case; North Korea remains outlined for geographic context."
+  };
   function showRegion(region) {
     const info = courseCases[region]; if (!info) return;
     document.getElementById("tooltipRegion").textContent = info.region;
     document.getElementById("tooltipStyle").textContent = `${info.year} · ${info.title} · ${info.style}`;
+    document.getElementById("tooltipCopy").textContent = mapContext[region];
     document.querySelectorAll("[data-region]").forEach((el) => el.classList.toggle("region-active", el.dataset.region === region));
     document.querySelectorAll(".region-list-item").forEach((el) => el.classList.toggle("active", el.dataset.region === region));
     tooltip.classList.add("visible");
@@ -223,21 +267,28 @@
     const marker = document.querySelector(".map-city-dot[data-region='hongkong']");
     marker.setAttribute("cx", hkX); marker.setAttribute("cy", hkY);
     document.querySelector(".map-route").setAttribute("d", `M${hkX},${hkY} C${hkX + 12},${hkY - 18} ${hkX + 37},${hkY - 14} ${(121.1 - 73) * 9.6 + 10},${(55 - 23.2) * 10.2 + 16}`);
-    const labels = { mainland: [107, 33, "CHINA"], korea: [128, 37, "KOREAN PENINSULA"], japan: [138, 37, "JAPAN"], taiwan: [121, 27, "TAIWAN"], hongkong: [111, 20.5, "HONG KONG"] };
+    const labels = {
+      mainland: [105, 35, "start"], korea: [125, 34.5, "end"], japan: [151, 34, "end"],
+      taiwan: [124.5, 25, "start"], hongkong: [117.9, 23.8, "start"], hainan: [112.1, 18.8, "start"],
+      dongsha: [120.2, 20.1, "start"], xisha: [118.3, 16.7, "start"],
+      zhongsha: [119, 15.4, "start"], nansha: [118, 10.4, "start"]
+    };
     document.querySelectorAll(".map-label[data-label-region]").forEach((label) => {
-      const [lon, lat] = labels[label.dataset.labelRegion];
+      const [lon, lat, anchor] = labels[label.dataset.labelRegion];
       label.setAttribute("x", (lon - 73) * 9.6 + 10); label.setAttribute("y", (55 - lat) * 10.2 + 16);
+      label.setAttribute("text-anchor", anchor);
     });
   }
   function renderGenerationFlow(layers) {
     document.querySelectorAll(".flow-step").forEach((step, index) => {
       step.classList.remove("is-active", "is-complete", "is-failed");
       step.querySelector("b").textContent = layers[index] || `Layer ${index + 1}`;
-      step.querySelector("small").textContent = "等待中";
+      step.querySelector("small").textContent = index === 0 ? "Ready" : "Waiting";
+      if (index === 0) step.classList.add("is-complete");
     });
     const flow = document.getElementById("generationFlow");
-    flow.setAttribute("aria-valuenow", "0");
-    flow.setAttribute("aria-valuetext", "四个音轨等待生成");
+    flow.setAttribute("aria-valuenow", "1");
+    flow.setAttribute("aria-valuetext", "Drum stem ready; waiting to generate three accompaniment layers");
   }
   function formatAudioTime(seconds) {
     if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -262,7 +313,7 @@
   function syncOriginalPlayer() {
     const playing = !originalAudio.paused && !originalAudio.ended;
     originalToggleIcon.textContent = playing ? "■" : "▶";
-    originalToggle.setAttribute("aria-label", playing ? "暂停原曲" : "播放原曲");
+    originalToggle.setAttribute("aria-label", playing ? "Pause original recording" : "Play original recording");
     originalToggle.setAttribute("aria-pressed", String(playing));
     caseVinyl.classList.toggle("is-playing", playing);
   }
@@ -292,13 +343,13 @@
       if (loadToken !== originalLoadToken) return;
       originalAudio.src = item.audio;
       originalAudio.load();
-      showNotice("原曲已载入，但当前本地服务可能限制进度跳转。");
+      showNotice("The original recording loaded, but this local server may limit seeking.");
     }
   }
   originalToggle.addEventListener("click", async () => {
     if (originalAudio.paused || originalAudio.ended) {
       try { await originalAudio.play(); }
-      catch (_) { showNotice("暂时无法播放原曲，请确认音频文件可用。"); }
+      catch (_) { showNotice("The original recording cannot be played. Check that the audio file is available."); }
     } else {
       originalAudio.pause();
     }
@@ -343,24 +394,26 @@
   originalAudio.addEventListener("ended", () => { updateOriginalProgress(); syncOriginalPlayer(); });
   function updateGenerationFlow(currentLayer, state = "running") {
     const steps = [...document.querySelectorAll(".flow-step")];
-    const activeIndex = Math.max(0, Math.min(steps.length - 1, Number(currentLayer || 1) - 1));
+    const activeIndex = Math.max(1, Math.min(steps.length - 1, Number(currentLayer || 1)));
     steps.forEach((step, index) => {
       step.classList.remove("is-active", "is-complete", "is-failed");
       const label = step.querySelector("small");
-      if (state === "succeeded" || index < activeIndex) {
-        step.classList.add("is-complete"); label.textContent = "已完成";
+      if (index === 0) {
+        step.classList.add("is-complete"); label.textContent = "Ready";
+      } else if (state === "succeeded" || index < activeIndex) {
+        step.classList.add("is-complete"); label.textContent = "Done";
       } else if (state === "failed" && index === activeIndex) {
-        step.classList.add("is-failed"); label.textContent = "失败";
+        step.classList.add("is-failed"); label.textContent = "Failed";
       } else if ((state === "running" || state === "queued") && index === activeIndex) {
-        step.classList.add("is-active"); label.textContent = state === "queued" ? "排队中" : "生成中";
+        step.classList.add("is-active"); label.textContent = state === "queued" ? "Queued" : "Generating";
       } else {
-        label.textContent = "等待中";
+        label.textContent = "Waiting";
       }
     });
-    const completed = state === "succeeded" ? steps.length : Math.max(0, activeIndex);
+    const completed = state === "succeeded" ? steps.length : Math.max(1, activeIndex - 1);
     const flow = document.getElementById("generationFlow");
     flow.setAttribute("aria-valuenow", String(completed));
-    flow.setAttribute("aria-valuetext", state === "succeeded" ? "四个音轨已全部完成" : `正在生成第 ${activeIndex + 1} 个音轨，共四个`);
+    flow.setAttribute("aria-valuetext", state === "succeeded" ? "Drum stem and three AI accompaniment layers are ready" : `Drum stem ready; generating accompaniment layer ${activeIndex} of three`);
   }
   function renderCaseContent(region) {
     const content = caseContent[region];
@@ -405,10 +458,10 @@
     const analysisDetailTitle = document.getElementById("analysisDetailTitle");
     const analysisDetailText = document.getElementById("analysisDetailText");
     const analysisIcons = {
-      "旋律": '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 31c7-8 13-13 25-16"/><path d="M35 15v17"/><ellipse cx="29" cy="34" rx="6" ry="4"/><path d="M17 25v12"/><ellipse cx="11" cy="39" rx="6" ry="4"/></svg>',
-      "节奏": '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 8h12l8 33H10z"/><path d="M24 13v18"/><path d="m24 18 9-5"/><circle cx="24" cy="34" r="3"/></svg>',
-      "和声": '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 12v23"/><path d="M30 8v23"/><path d="M16 12 30 8"/><ellipse cx="10" cy="37" rx="6" ry="4"/><ellipse cx="24" cy="33" rx="6" ry="4"/><path d="M36 17c4 3 4 11 0 14"/></svg>',
-      "乐器": '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M30 8 18 25"/><path d="m33 6 9 6-5 7-9-6z"/><path d="M18 24c-4-1-9 1-11 6-3 6 3 12 9 10 3-1 5-4 5-7 3 1 7-1 8-4 2-5-4-8-11-5z"/><circle cx="15" cy="33" r="3"/><path d="m22 23 9-13"/></svg>'
+      "Melody": '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 31c7-8 13-13 25-16"/><path d="M35 15v17"/><ellipse cx="29" cy="34" rx="6" ry="4"/><path d="M17 25v12"/><ellipse cx="11" cy="39" rx="6" ry="4"/></svg>',
+      "Rhythm": '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 8h12l8 33H10z"/><path d="M24 13v18"/><path d="m24 18 9-5"/><circle cx="24" cy="34" r="3"/></svg>',
+      "Harmony": '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 12v23"/><path d="M30 8v23"/><path d="M16 12 30 8"/><ellipse cx="10" cy="37" rx="6" ry="4"/><ellipse cx="24" cy="33" rx="6" ry="4"/><path d="M36 17c4 3 4 11 0 14"/></svg>',
+      "Instruments": '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M30 8 18 25"/><path d="m33 6 9 6-5 7-9-6z"/><path d="M18 24c-4-1-9 1-11 6-3 6 3 12 9 10 3-1 5-4 5-7 3 1 7-1 8-4 2-5-4-8-11-5z"/><circle cx="15" cy="33" r="3"/><path d="m22 23 9-13"/></svg>'
     };
     analysisTopics.replaceChildren();
     const showAnalysis = (index) => {
@@ -435,7 +488,12 @@
   function selectRegion(region) {
     const item = courseCases[region];
     if (!item) return;
+    currentTempo = item.bpm;
     stopSound();
+    generatedPlayer.pause();
+    drumPlayer.pause();
+    drumPlayer.src = item.drumAudio;
+    drumPlayer.load();
     document.getElementById("studio-main").classList.remove("active");
     const caseView = document.getElementById("case-view");
     caseView.classList.add("active");
@@ -444,6 +502,13 @@
     const cover = document.getElementById("caseCover");
     cover.src = item.cover; cover.alt = item.coverAlt;
     document.getElementById("caseCoverCaption").textContent = item.coverCaption;
+    const [sunoPath, sunoTitle, sunoDescription] = sunoSketches[region];
+    const sunoPrompt = sunoSketches[region][3];
+    const sunoPlayer = document.getElementById("sunoAudio");
+    sunoPlayer.pause(); sunoPlayer.src = sunoPath; sunoPlayer.load();
+    document.getElementById("sunoCaption").textContent = sunoTitle;
+    document.getElementById("sunoDescription").textContent = sunoDescription;
+    document.getElementById("sunoPromptText").textContent = sunoPrompt;
     loadOriginalRecording(item);
     document.getElementById("generationStatus").textContent = generationAvailability;
     renderGenerationFlow(item.layers);
@@ -466,7 +531,7 @@
     window.scrollTo({ top: 0, behavior: "smooth" }); history.replaceState(null, "", "#studio");
   });
 
-  let generationAvailability = "正在检查 ACE-Step 本地连接……";
+  let generationAvailability = "Checking the local ACE-Step connection…";
   let aceConnected = false;
   let baseModelLoaded = false;
   let aceHealthChecked = false;
@@ -476,33 +541,33 @@
       const data = await response.json();
       aceConnected = Boolean(data.connected);
       baseModelLoaded = Boolean(data.baseModelLoaded);
-      if (!aceConnected) generationAvailability = "尚未连接 ACE-Step。请启动 ACE-Step API（端口 8001）和 TuneAtlas 本地服务器。";
-      else if (!baseModelLoaded) generationAvailability = "ACE-Step 已连接。点击生成后会先加载 Base 模型，再依次生成四个音轨。";
-      else generationAvailability = "ACE-Step API 与 Base 模型已就绪，可以开始生成四轨伴奏。";
+      if (!aceConnected) generationAvailability = "ACE-Step is not connected. Start the ACE-Step API (port 8001) and the TuneAtlas local server.";
+      else if (!baseModelLoaded) generationAvailability = "ACE-Step is connected. Click Generate to load the Base model, then create three non-drum layers; the extracted drum stem plays locally in the browser.";
+      else generationAvailability = "ACE-Step API and Base model are ready. Three non-drum layers will be generated and synced with the extracted drum stem.";
     } catch (_) {
       aceConnected = false; baseModelLoaded = false;
-      generationAvailability = location.protocol === "file:" ? "请通过 TuneAtlas 本地服务器打开网站，才能连接 ACE-Step。" : "尚未连接 ACE-Step，请启动本地 API 后重试。";
+      generationAvailability = location.protocol === "file:" ? "Open the site through the TuneAtlas local server to connect to ACE-Step." : "ACE-Step is not connected. Start the local API and try again.";
     } finally {
       aceHealthChecked = true;
     }
     document.getElementById("generationStatus").textContent = generationAvailability;
   }
   async function ensureBaseModel(status) {
-    if (!aceConnected) throw new Error("尚未连接 ACE-Step，请启动本地 API 后重试。");
+    if (!aceConnected) throw new Error("ACE-Step is not connected. Start the local API and try again.");
     if (!baseModelLoaded) {
-      status.textContent = "正在准备 ACE-Step：生成第一轨前先加载 Base 模型……";
+      status.textContent = "Preparing ACE-Step: loading the Base model before generating the first layer…";
       const response = await fetch("/api/load-model", { method: "POST" });
       const data = await response.json();
-      if (!response.ok || !data.ok) throw new Error(data.error || "模型加载失败。");
+      if (!response.ok || !data.ok) throw new Error(data.error || "The model could not be loaded.");
       baseModelLoaded = true;
-      generationAvailability = "ACE-Step API 与 Base 模型已就绪，可以开始生成四轨伴奏。";
+      generationAvailability = "ACE-Step API and Base model are ready. Three non-drum layers will be generated and synced with the extracted drum stem.";
     }
   }
   async function generateAce() {
     const button = document.getElementById("generateAce");
     const status = document.getElementById("generationStatus");
     const region = location.hash.split("case-")[1] || "hongkong";
-    if (!courseCases[region]) { status.textContent = "请先从地图中选择一首歌曲。"; return; }
+    if (!courseCases[region]) { status.textContent = "Select a song from the map first."; return; }
     button.disabled = true;
     button.setAttribute("aria-busy", "true");
     const player = document.getElementById("generatedAudio");
@@ -512,10 +577,10 @@
       if (!aceHealthChecked) await checkAce();
       await ensureBaseModel(status);
       updateGenerationFlow(1, "queued");
-      status.textContent = "正在把编辑后的动机发送到本地 ACE-Step API……";
-      const response = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ caseId: region, notes: noteData, tempo: Number(tempo.value) }) });
+      status.textContent = "Sending the edited motif to the local ACE-Step API…";
+      const response = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ caseId: region, notes: noteData, tempo: currentTempo }) });
       const job = await response.json();
-      if (!response.ok) throw new Error(job.error || "无法开始生成。");
+      if (!response.ok) throw new Error(job.error || "Generation could not be started.");
       let result;
       for (let attempt = 0; attempt < 1800; attempt += 1) {
         await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -523,19 +588,19 @@
         result = await poll.json();
         currentLayer = Number(result.currentLayer || currentLayer);
         updateGenerationFlow(currentLayer, result.status);
-        status.textContent = result.status === "succeeded" ? "四个音轨已经全部生成。" : `正在生成第 ${currentLayer} 个音轨，共四个……`;
+        status.textContent = result.status === "succeeded" ? "Three AI accompaniment layers are ready; the extracted drum stem is prepared." : `Generating accompaniment layer ${currentLayer} of three…`;
         if (result.status === "succeeded") break;
-        if (result.status === "failed") throw new Error(result.message || "生成失败。");
+        if (result.status === "failed") throw new Error(result.message || "Generation failed.");
       }
-      if (!result || result.status !== "succeeded") throw new Error("生成时间超出预期，请检查本地 API 后重试。");
+      if (!result || result.status !== "succeeded") throw new Error("Generation took longer than expected. Check the local API and try again.");
       updateGenerationFlow(4, "succeeded");
       player.src = `/api/audio/${job.jobId}`;
       player.hidden = false;
       player.load();
-      status.textContent = `四轨伴奏已完成：${courseCases[region].layers.join("、")}。可在下方与网站旋律一起试听。`;
+      status.textContent = `Three AI accompaniment layers are ready to preview with the extracted drum stem and website motif: ${courseCases[region].layers.join(", " )}.`;
     } catch (error) {
       updateGenerationFlow(currentLayer, "failed");
-      status.textContent = `暂时无法生成：${error.message}`;
+      status.textContent = `Generation unavailable: ${error.message}`;
     } finally {
       button.disabled = false;
       button.removeAttribute("aria-busy");

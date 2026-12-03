@@ -36,7 +36,6 @@ LOCK = threading.Lock()
 CASES = {
     "mainland": {
         "layers": [
-            {"track": "drums", "prompt": "Driving steady Chinese rock drum kit, firm kick and snare, persistent backbeat, raw live-band energy. Rhythm accompaniment only; no vocals or lead melody."},
             {"track": "bass", "prompt": "Electric bass guitar locking to a persistent rock pulse, simple grounded root movement, raw band texture. Bass accompaniment only; no vocals or lead melody."},
             {"track": "guitar", "prompt": "Gritty amplified electric rhythm guitar, driving repeated rock pulse, subtle pentatonic folk-like color without quoting a known tune. Rhythm accompaniment only; no vocals or lead melody."},
             {"track": "percussion", "prompt": "Raw supporting hand percussion and accented hits reinforcing a driving Chinese rock pulse without adding a lead melody. Percussion accompaniment only; no vocals."},
@@ -46,13 +45,11 @@ CASES = {
         "layers": [
             {"track": "keyboard", "prompt": "Gentle Cantopop ballad piano/keyboard chordal support in a steady 4/4 pulse, warm and restrained. Harmony accompaniment only; no vocals or lead melody."},
             {"track": "bass", "prompt": "Warm, steady electric bass supporting a lyrical Cantonese pop ballad, simple four-beat movement. Bass accompaniment only; no vocals or lead melody."},
-            {"track": "drums", "prompt": "Soft restrained pop-ballad percussion, steady four-beat pulse, gentle cymbal texture, gradual dynamic lift. Rhythm accompaniment only; no vocals or lead melody."},
             {"track": "strings", "prompt": "Warm sustained string ensemble with restrained rising phrases and a gradual build, supporting a lyrical Cantopop ballad. String accompaniment only; no vocals or lead melody."},
         ],
     },
     "taiwan": {
         "layers": [
-            {"track": "drums", "prompt": "Energetic electronic-rock dance beat with a firm kick, crisp snare and persistent forward motion. Drum accompaniment only; no vocals or lead melody."},
             {"track": "bass", "prompt": "Repetitive electric bass ostinato locked to an electronic dance-rock groove, urban and forward-driving. Bass accompaniment only; no vocals or lead melody."},
             {"track": "synth", "prompt": "Bright analog synthesizer repeating figure, electronic-rock texture and insistent forward-moving pulse. Synth accompaniment only; no vocals or lead melody."},
             {"track": "guitar", "prompt": "Tight electric rhythm guitar accents supporting a Taiwanese-language electronic-rock dance groove, repetitive and propulsive. Rhythm accompaniment only; no vocals or lead melody."},
@@ -60,7 +57,6 @@ CASES = {
     },
     "japan": {
         "layers": [
-            {"track": "drums", "prompt": "Light brushed jazz-pop drum groove with gentle swing and subtle syncopation, soft cymbal and snare, buoyant but restrained. Drum accompaniment only; no vocals or lead melody."},
             {"track": "bass", "prompt": "Warm upright-style bass supporting a light swung kayokyoku pop arrangement, simple walking or gently pulsing notes. Bass accompaniment only; no vocals or lead melody."},
             {"track": "keyboard", "prompt": "Warm piano and organ comping with light jazz-influenced syncopation, elegant gentle swing and a buoyant pulse. Keyboard accompaniment only; no vocals or lead melody."},
             {"track": "strings", "prompt": "Light warm string ensemble sustaining gentle phrases behind a buoyant Showa kayokyoku arrangement. String accompaniment only; no vocals or lead melody."},
@@ -68,7 +64,6 @@ CASES = {
     },
     "korea": {
         "layers": [
-            {"track": "drums", "prompt": "Early-1990s New Jack Swing inspired electronic drum groove, tight syncopated kick and snare, swung hi-hats, energetic dance-pop pulse. Drum accompaniment only; no vocals or lead melody."},
             {"track": "bass", "prompt": "Bouncy syncopated synth bass line locked to an early-1990s New Jack Swing dance-pop groove. Bass accompaniment only; no vocals or lead melody."},
             {"track": "synth", "prompt": "Bright early-1990s digital synth chords and short rhythmic stabs, syncopated dance-pop texture. Synth accompaniment only; no vocals or lead melody."},
             {"track": "keyboard", "prompt": "Rhythmic keyboard comping with syncopated accents supporting an early-1990s Korean dance-pop groove. Keyboard accompaniment only; no vocals or lead melody."},

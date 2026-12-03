@@ -1,53 +1,148 @@
-# TuneAtlas — an East Asian Pop Listening Experiment
+# TuneAtlas
 
-This prototype lets a visitor edit an original eight-note motif, choose one of five song cases from the supplied song guide, and generate a short multi-track accompaniment inspired by selected arrangement features. The edited motif is rendered by the website as the lead melody; ACE-Step generates the backing layers.
+**An interactive listening atlas for East Asian popular music**
+
+TuneAtlas is a course project about how musical regionality is formed. It turns our research into an interactive listening and comparison experience: visitors can edit a short motif, explore five song cases, listen to reference recordings and AI arrangement experiments, and consider the limits of regional labels.
+
+> TuneAtlas uses individual recordings as case studies. It does not claim that one song, instrument, or arrangement represents an entire region.
+
+## Project questions
+
+- Why might a melody sound connected to a particular place?
+- How do musical features and cultural context shape that association?
+- What assumptions or limits do regional labels carry?
+
+The project treats regionality as an association shaped by sound, language, era, circulation, music industries, and cultural memory—not as a fixed musical essence.
+
+## What visitors can explore
+
+- **Overview:** introduces the project and its guiding questions.
+- **Studio:** edit an eight-note motif, choose one of five song cases, and listen to the reference recording and arrangement experiments.
+- **Case pages:** explore recording and release information, historical and cultural context, musical analysis, and selected arrangement cues.
+- **Critical Thinking:** consider three limits of regional labels: one style standing for a whole region, confusing later representation with origin, and overseas naming shaping listeners’ associations.
+- **Sources:** credits recordings, research, course materials, images, map data, and generative tools.
 
 ## Five song cases
 
-| Map case | Song / artist | Guide year | Generated accompaniment layers |
-| --- | --- | ---: | --- |
-| Hong Kong | 《狮子山下》 — Roman Tam | 1979 | Keyboard, bass, light drums, sustained strings |
-| Taiwan | 《向前走》 — Lim Giong | 1990 | Electronic drums, bass, synth, rhythm guitar |
-| Mainland China | 《一无所有》 — Cui Jian | 1986 | Rock drums, bass, electric rhythm guitar |
-| Japan | 《上を向いて歩こう》 — Kyu Sakamoto | 1961 | Light swung drums, bass, piano/organ comping |
-| South Korea | 《난 알아요》 — Seo Taiji and Boys | 1992 | Syncopated electronic drums, synth bass, synth, keyboard |
+| Region | Song | Artist | Arrangement cues used in the prototype |
+| --- | --- | --- | --- |
+| Hong Kong | “Below the Lion Rock” | Roman Tam | Cantopop ballad, steady pulse, sustained strings, gradual build |
+| Taiwan | “Marching Forward” | Lim Giong | Electronic rock, repeating synth figure, forward-moving pulse |
+| Mainland China | “Nothing to My Name” | Cui Jian | Rock-band drive, electric guitar, folk-like melodic color |
+| Japan | “Ue o Muite Arukō” (“Sukiyaki”) | Kyu Sakamoto | Kayōkyoku, gentle swing, syncopation, keyboard and strings |
+| South Korea | “I Know” | Seo Taiji and Boys | Early dance-pop, syncopation, electronic rhythm and synth texture |
 
-The supplied song guide is the initial source for these examples. Before presenting, verify dates, credits, musical descriptions and exact excerpts against the recordings and dependable sources. Each case is one recording, not a representative sound for an entire region. The prompts name arrangement traits for comparison; they do not ask the model to copy a commercial recording.
+These are selected examples for comparison, not comprehensive regional categories. The **Sources** page gives further context and references for each case.
 
-## Run the website
+## Two AI arrangement experiments
 
-The website and its local bridge use only Python’s standard library.
+### Suno: prompt-based sketches
 
-1. Install ACE-Step 1.5 from its [official repository](https://github.com/ace-step/ACE-Step-1.5). From its project folder, start the REST API with `uv run acestep-api` (the repository also provides Windows API launch scripts). The default API address is `http://127.0.0.1:8001`.
-2. In PowerShell, open this folder and run:
+The project team generated five short instrumental sketches with Suno using text prompts based on selected arrangement cues from the case studies. The sketches are included as local audio files and can be compared with the reference recordings. Suno does not receive the website’s edited motif as a condition for these sketches.
 
-   ```powershell
-   python server.py
-   ```
+### ACE-Step: accompaniment around the edited motif
 
-3. Open `http://127.0.0.1:5173` in a browser. Do not double-click `index.html`; the browser needs the local bridge routes.
-4. In the map, choose a case and select **Load ACE-Step Base model** if it is not already loaded. Then press **Generate with ACE-Step**.
+ACE-Step uses the website’s edited eight-note motif as audio context. The local Python bridge sends the motif and case-specific text instructions to the ACE-Step API. ACE-Step then generates three accompaniment layers sequentially. The browser plays the selected extracted drum stem locally in sync with the motif and generated accompaniment.
 
-The Base model is needed because ACE-Step’s LEGO mode adds an instrument layer to source audio and is documented as unavailable with the default Turbo model. Model downloads and loading time depend on the computer and network. The model is not bundled in this project. See the [official ACE-Step repository](https://github.com/ace-step/ACE-Step-1.5), [API guide](https://github.com/ace-step/ACE-Step-1.5/blob/main/docs/en/API.md), and [musician’s guide](https://github.com/ace-step/ACE-Step-1.5/blob/main/docs/en/ace_step_musicians_guide.md).
+This gives the project two different comparisons:
 
-Optional settings:
+1. **Suno:** compare a prompt-inspired sketch with its reference recording.
+2. **ACE-Step:** keep the motif as a shared starting point and compare accompaniment experiments across song cases.
 
-- `ACESTEP_URL` changes the API address (default: `http://127.0.0.1:8001`).
-- `ACESTEP_API_KEY` supplies an API key if enabled in ACE-Step.
-- `TUNEATLAS_PORT` changes the website port (default: `5173`).
+The original reference recordings and extracted drum stems are not sent to ACE-Step. The model does not analyse or reproduce the commercial recordings directly.
 
-## What the audio does
+## Run locally on Windows
 
-The note editor renders the current eight-note motif as a simple sine-wave WAV and sends it to ACE-Step as source context. For each selected song case, the bridge asks ACE-Step LEGO to add the case's requested accompaniment tracks one at a time (for example, drums, bass, keyboard, and strings). The bridge mixes the returned stems into one accompaniment file, while the browser plays the current editable motif as the lead melody. This is a short, 20-second arrangement experiment, not a full-length song. The generated accompaniment is not guaranteed to follow the motif's pitches or rhythm exactly; compare what the model actually produces with the intended motif and reference traits. The browser demo button remains a separate, simple synthesized illustration.
+The website and its Python bridge use only the Python standard library. ACE-Step 1.5 must be installed separately and is not included in this repository.
 
-Each preset is a small set of arrangement choices informed by one cited song, not an authentic or complete sound for its region. The model does not analyze the five commercial recordings directly, and the project does not upload those recordings. ACE-Step is asked to create new backing layers from the website's original motif and text descriptions.
+### 1. Start the ACE-Step API
 
-The project does not include or upload recordings of the five commercial songs. If you want the audience to compare the original tracks, add only appropriately credited links or excerpts allowed by your course and venue requirements.
+Install ACE-Step 1.5 by following the [official repository instructions](https://github.com/ace-step/ACE-Step-1.5). During the initial setup, install its dependencies once from the ACE-Step folder:
 
-## Before the presentation
+```powershell
+uv sync
+```
 
-- Try the ACE-Step API and Base model on the exact computer and network you will use. Each case needs several sequential generation tasks, so allow enough time and prepare premixed audio backups.
-- Prepare browser audio and screen-recording backups in case model generation takes too long.
-- Confirm each track’s recording edition, release credits, exact timestamps, and course citation details.
-- Listen critically to generated outputs. Explain which audible traits matched the prompt and which did not; do not label them as authentic regional styles.
-- Complete the project’s AI-use declaration and tool log according to the assignment instructions.
+After setup is complete, open a PowerShell window and start the API:
+
+```powershell
+Set-Location "C:\path\to\ACE-Step-1.5"
+uv run --no-sync acestep-api
+```
+
+Replace the example path with your ACE-Step folder. `--no-sync` skips automatic dependency syncing; use it after the environment has been installed. The default API address is `http://127.0.0.1:8001`. Keep this PowerShell window open.
+
+### 2. Start TuneAtlas
+
+Open a second PowerShell window in this project folder and run:
+
+```powershell
+Set-Location "path\to\TuneAtlas"
+python server.py
+```
+
+The server prints the local website address, normally `http://127.0.0.1:5173`. Keep this window open too.
+
+### 3. Open the website and generate an arrangement
+
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173) in a browser. Do not open `index.html` directly; the website needs the local Python bridge to reach ACE-Step.
+
+1. Open **Studio** and select a region on the map.
+2. Edit the motif if desired, then open the song case.
+3. Click **Generate with ACE-Step**. If the Base model is not loaded, the website requests it automatically before generation begins.
+4. Wait for the three accompaniment layers to finish. The resulting preview combines them with the motif and the selected local drum stem.
+
+The first model load can take time and may require model downloads. Generation is sequential, so allow time for all three layers. Use a computer and network where ACE-Step has already been installed and confirmed to run.
+
+## Current implementation details and limits
+
+- The website is served locally on port **5173**. The Python bridge connects it to the ACE-Step REST API on port **8001**.
+- The browser creates a short audio context from the edited motif. ACE-Step receives that context and text instructions for each layer.
+- ACE-Step currently generates three layers per case:
+
+  | Case | Generated layers |
+  | --- | --- |
+  | Hong Kong | Keyboard, bass, strings |
+  | Taiwan | Bass, synth, rhythm guitar |
+  | Mainland China | Bass, guitar, percussion |
+  | Japan | Bass, keyboard, strings |
+  | South Korea | Bass, synth, keyboard |
+
+- The extracted drum stems are local browser audio, not ACE-Step outputs. They are synchronised from the beginning of the audio preview.
+- The current ACE-Step request uses the selected case’s BPM, a 4/4 time signature, C major, and a 20-second generation duration. These are generation settings, not guarantees that the model will follow the requested groove, harmony, or instrumentation exactly.
+- The model can produce layers that sound generic, overly electronic, rhythmically misaligned, or weakly connected to the motif. The results are arrangement experiments, not authentic regional presets or reconstructions.
+- The project presets are interpretations of selected cues from individual songs. They should not be used as evidence that a sound belongs exclusively to a region.
+
+## Project files
+
+```text
+new version/
+├── index.html              Website pages and content
+├── styles.css              Layout, typography, and visual design
+├── app.js                  Motif editor, map interaction, audio players, API requests
+├── server.py               Local web server and ACE-Step API bridge
+├── Five-song-analysis-and-website-copy.md
+└── assets/
+    ├── audio/               Reference audio, extracted drum stems, and Suno sketches
+    └── covers/              Song-case cover images
+```
+
+## Configuration
+
+Optional environment variables for `server.py`:
+
+- `ACESTEP_URL` — ACE-Step API base URL (default: `http://127.0.0.1:8001`).
+- `ACESTEP_API_KEY` — API key, if authentication is enabled in ACE-Step.
+- `TUNEATLAS_PORT` — local website port (default: `5173`).
+
+## Sources, AI use, and audio rights
+
+The website’s **Sources** page lists the project’s research and media credits. Suno sketches were generated from prompts written by the project team. ACE-Step generates accompaniment layers from the website motif and text prompts. The team selected the song cases, prepared the listening analysis and arrangement cues, and is responsible for checking the final claims and audio.
+
+This is a classroom project. Before making a public GitHub repository, confirm that you have permission to redistribute any commercial recordings, extracted stems, cover artwork, or other third-party assets included in `assets/`. Keep files private or replace them with properly licensed materials if redistribution is not permitted. All rights to the original music and artwork remain with their respective creators and rights holders.
+
+## References
+
+- [ACE-Step 1.5 repository](https://github.com/ace-step/ACE-Step-1.5)
+- [ACE-Step API guide](https://github.com/ace-step/ACE-Step-1.5/blob/main/docs/en/API.md)
+- [ACE-Step musician’s guide](https://github.com/ace-step/ACE-Step-1.5/blob/main/docs/en/ace_step_musicians_guide.md)
